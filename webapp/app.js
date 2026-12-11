@@ -6,6 +6,7 @@
   }
   var initData = tg ? tg.initData : "";
   var app = document.getElementById("app");
+  var toastEl = document.getElementById("toast");
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -13,39 +14,73 @@
     });
   }
 
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.className = "toast show";
+    setTimeout(function () { toastEl.className = "toast"; }, 2200);
+  }
+
+  function initials(name) {
+    var n = (name || "Z").trim();
+    return n ? n[0].toUpperCase() : "Z";
+  }
+
   function render(d) {
+    var premium = !!d.premium;
     var h = "";
-    h += '<div class="card"><h2>Profil</h2>';
-    h += '<div class="row"><span>Ism</span><span class="v">' + esc(d.name) + "</span></div>";
-    h += '<div class="row"><span>Balans</span><span class="v">' + esc(d.balance_fmt) + " so'm</span></div>";
+
+    h += '<div class="topbar">';
+    h += '<div class="logoZ">Z</div>';
+    h += '<div><div class="brandname">ZYNEX AI</div><div class="brandsub">mini app</div></div>';
     h += "</div>";
 
-    h += '<div class="card"><h2>Joriy tarif</h2>';
-    h += '<div class="row"><span>Tarif</span><span class="v">' + esc(d.tarif_name) + "</span></div>";
-    h += '<div class="row"><span>Limit</span><span class="v">' + esc(d.limit_txt) + "</span></div>";
-    h += '<div class="row"><span>Qolgan kun</span><span class="v">' + esc(d.qolgan_txt) + "</span></div>";
+    h += '<div class="hero">';
+    h += '<div class="heroZ">Z</div>';
+    h += '<div class="heroname">ZYNEX AI</div>';
+    h += '<div class="herosub">Intellekt bilan birga rivojlan!</div>';
     h += "</div>";
 
-    h += '<div class="card"><h2>Barcha tariflar</h2>';
-    (d.tariflar || []).forEach(function (t) {
-      h += '<div class="tarif-card' + (t.current ? " current" : "") + '">';
-      h += '<div class="tarif-name">' + esc(t.name) + (t.current ? '<span class="badge">Joriy</span>' : "") + "</div>";
-      h += '<div class="tarif-price">' + esc(t.price_txt) + "</div>";
-      h += '<div class="tarif-feats">' + (t.features || []).map(function (f) { return "• " + esc(f); }).join("<br>") + "</div>";
-      h += "</div>";
-    });
+    h += '<div class="card profilecard">';
+    h += '<div class="avatar">' + esc(initials(d.name)) + "</div>";
+    h += '<div><div class="pname">' + esc(d.name || "Foydalanuvchi") + "</div>";
+    h += '<div class="pbadge ' + (premium ? "premium" : "free") + '">' + (premium ? "\u2B50 Premium" : "Bepul") + "</div></div>";
     h += "</div>";
 
-    h += '<button class="big-btn" id="aiBtn">🤖 AI vositalarini ochish</button>';
+    h += '<div class="card">';
+    h += '<div class="balancelabel">\uD83D\uDC8E Umumiy balans</div>';
+    h += '<div class="balancerow"><span class="balancevalue">' + esc(d.zyn_fmt) + '</span><span class="zyn">ZYN</span></div>';
+    h += '<div class="subbalance"><span>Pul balansi</span><span class="v">' + esc(d.balance_fmt) + " so'm</span></div>";
+    h += '<div class="subbalance"><span>Joriy tarif</span><span class="v">' + esc(d.tarif_name) + " \u00B7 " + esc(d.qolgan_txt) + "</span></div>";
+    h += "</div>";
+
+    h += '<button class="bonusbtn" id="bonusBtn">\u26A1 Bonus olish</button>';
+
+    h += '<div class="grid2">';
+    h += gridcard("\uD83D\uDDD3\uFE0F", "Vazifalar", "Bajarish \u2192");
+    h += gridcard("\uD83C\uDF81", "Mukofotlar", "Olish \u2192");
+    h += gridcard("\uD83C\uDFC6", "Reyting", "Ko'rish \u2192");
+    h += gridcard("\uD83D\uDCCA", "Statistika", "Tahlil \u2192");
+    h += "</div>";
+
+    h += '<div class="status">\u2139\uFE0F Qo\'shimcha bo\'limlar tez orada ishga tushadi</div>';
+
     app.innerHTML = h;
 
-    var btn = document.getElementById("aiBtn");
-    btn.addEventListener("click", function () {
-      if (tg) {
-        tg.sendData(JSON.stringify({ action: "open_ai" }));
-        tg.close();
-      }
+    document.getElementById("bonusBtn").addEventListener("click", function () {
+      if (!tg) { toast("Telegram ichida oching"); return; }
+      var btn = document.getElementById("bonusBtn");
+      btn.disabled = true;
+      tg.sendData(JSON.stringify({ action: "claim_bonus" }));
+      setTimeout(function () { tg.close(); }, 150);
     });
+
+    Array.prototype.forEach.call(document.querySelectorAll(".gridcard"), function (el) {
+      el.addEventListener("click", function () { toast("Tez orada ishga tushadi \uD83D\uDE80"); });
+    });
+  }
+
+  function gridcard(icon, title, action) {
+    return '<div class="gridcard"><div class="gicon">' + icon + '</div><div class="gtext">' + esc(title) + '<br><span>' + esc(action) + '</span></div></div>';
   }
 
   function renderError(msg) {
