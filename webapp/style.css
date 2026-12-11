@@ -114,3 +114,18 @@ body{
   transition:opacity .2s, transform .2s; max-width:85%; text-align:center;
 }
 .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+.orbit{position:relative; width:110px; height:110px; margin:0 auto 10px;}
+.ring{position:absolute; inset:0; border-radius:50%; border:2px solid transparent;}
+.ring.r1{border-top-color:var(--accentA); border-right-color:var(--accentA); animation:spin 4s linear infinite;}
+.ring.r2{inset:14px; border-bottom-color:var(--accentB); border-left-color:var(--accentB); animation:spin 3s linear infinite reverse;}
+.core{
+  position:absolute; inset:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:30px; font-weight:900; color:#fff;
+  background:linear-gradient(135deg,var(--accentA),var(--accentB));
+  animation:pulse 2.2s ease-in-out infinite;
+  box-shadow:0 0 24px rgba(139,92,246,.65);
+}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes pulse{0%,100%{transform:scale(1); box-shadow:0 0 24px rgba(139,92,246,.65);}50%{transform:scale(1.06); box-shadow:0 0 34px rgba(59,130,246,.85);}}
+.gicon{width:38px; height:38px; border-radius:50%; background:rgba(139,92,246,.18); display:flex; align-items:center; justify-content:center; flex:0 0 auto;}

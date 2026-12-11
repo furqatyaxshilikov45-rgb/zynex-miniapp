@@ -35,7 +35,7 @@
     h += "</div>";
 
     h += '<div class="hero">';
-    h += '<div class="heroZ">Z</div>';
+    h += '<div class="orbit"><div class="ring r1"></div><div class="ring r2"></div><div class="core">Z</div></div>';
     h += '<div class="heroname">ZYNEX AI</div>';
     h += '<div class="herosub">Intellekt bilan birga rivojlan!</div>';
     h += "</div>";
@@ -64,6 +64,14 @@
 
     h += '<div class="status">\u2139\uFE0F Qo\'shimcha bo\'limlar tez orada ishga tushadi</div>';
 
+    h += '<div class="navbar">';
+    h += '<div class="navitem active" data-p="home"><div class="navicon">\uD83C\uDFE0</div><div class="navlabel">Bosh sahifa</div></div>';
+    h += '<div class="navitem" data-p="vazifalar"><div class="navicon">\u2705</div><div class="navlabel">Vazifalar</div></div>';
+    h += '<div class="navitem" data-p="ai"><div class="navcenter">Z</div></div>';
+    h += '<div class="navitem" data-p="dokon"><div class="navicon">\uD83D\uDECD\uFE0F</div><div class="navlabel">Do&#39;kon</div></div>';
+    h += '<div class="navitem" data-p="sozlama"><div class="navicon">\u2699\uFE0F</div><div class="navlabel">Sozlamalar</div></div>';
+    h += "</div>";
+
     app.innerHTML = h;
 
     document.getElementById("bonusBtn").addEventListener("click", function () {
@@ -76,6 +84,12 @@
 
     Array.prototype.forEach.call(document.querySelectorAll(".gridcard"), function (el) {
       el.addEventListener("click", function () { toast("Tez orada ishga tushadi \uD83D\uDE80"); });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll(".navitem"), function (el) {
+      el.addEventListener("click", function () {
+        if (el.getAttribute("data-p") !== "home") toast("Tez orada ishga tushadi \uD83D\uDE80");
+      });
     });
   }
 
