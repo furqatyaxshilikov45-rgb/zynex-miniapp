@@ -134,7 +134,7 @@ body{
 .orbit{width:160px; height:160px;}
 .ringled{
   position:absolute; inset:0; border-radius:50%;
-  background:conic-gradient(from 0deg, transparent 0%, var(--accentA) 12%, #fff 18%, var(--accentB) 24%, transparent 40%, transparent 100%);
+  background:conic-gradient(from 0deg, rgba(139,92,246,.22) 0%, var(--accentA) 12%, #fff 18%, var(--accentB) 24%, rgba(139,92,246,.22) 40%, rgba(139,92,246,.22) 100%);
   -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 8px));
   mask:radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 8px));
   animation:spin 2.6s linear infinite;
@@ -142,7 +142,7 @@ body{
 }
 .ringled2{
   position:absolute; inset:18px; border-radius:50%;
-  background:conic-gradient(from 200deg, transparent 0%, var(--accentB) 14%, #fff 20%, var(--accentA) 26%, transparent 42%, transparent 100%);
+  background:conic-gradient(from 200deg, rgba(59,130,246,.22) 0%, var(--accentB) 14%, #fff 20%, var(--accentA) 26%, rgba(59,130,246,.22) 42%, rgba(59,130,246,.22) 100%);
   -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px));
   mask:radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 6px));
   animation:spin 1.8s linear infinite reverse;
