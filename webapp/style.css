@@ -149,3 +149,21 @@ body{
   filter:drop-shadow(0 0 8px var(--accentA)) drop-shadow(0 0 16px var(--accentB));
 }
 .core{inset:36px; box-shadow:0 0 28px rgba(139,92,246,.85), 0 0 56px rgba(59,130,246,.5);}
+
+.backbtn{
+  width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  background:var(--bg1); border:1px solid var(--line); font-size:18px;
+}
+.chatwrap{
+  height:calc(100vh - 230px); margin-bottom:10px; border-radius:18px;
+  background:var(--bg1); border:1px solid var(--line); overflow:hidden;
+}
+.chatmsgs{height:100%; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px;}
+.chatintro{text-align:center; color:var(--hint); font-size:13px; padding:20px 10px;}
+.msg{max-width:80%; padding:10px 13px; border-radius:14px; font-size:13.5px; line-height:1.4; word-wrap:break-word;}
+.msg-user{align-self:flex-end; background:linear-gradient(135deg,var(--accentA),var(--accentB)); color:#fff; border-bottom-right-radius:4px;}
+.msg-ai{align-self:flex-start; background:var(--bg2); color:var(--text); border-bottom-left-radius:4px;}
+.msg-typing{color:var(--hint); font-style:italic;}
+.chatinputrow{position:fixed; left:14px; right:14px; bottom:72px; display:flex; gap:8px; z-index:5;}
+.chatinput{flex:1; padding:12px 14px; border-radius:14px; border:1px solid var(--line); background:var(--bg1); color:var(--text); font-size:14px; outline:none;}
+.chatsend{width:44px; border:none; border-radius:14px; background:linear-gradient(135deg,var(--accentA),var(--accentB)); color:#fff; font-size:18px; font-weight:800;}

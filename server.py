@@ -4,6 +4,7 @@ import json
 import hmac
 import hashlib
 import threading
+import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, parse_qsl
@@ -11,6 +12,8 @@ from urllib.parse import urlparse, parse_qs, parse_qsl
 PORT = int(os.environ.get("PORT", "10000"))
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 SYNC_SECRET = os.environ.get("SYNC_SECRET", "")
+GEMINI_KEY = os.environ.get("GEMINI_KEY", "")
+AI_MODEL = os.environ.get("MODEL", "gemini-3.5-flash-lite")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 WEBAPP_DIR = os.path.join(BASE_DIR, "webapp")
@@ -95,6 +98,23 @@ def miniapp_payload(uid):
         "tariflar": tariflar,
     }
 
+def call_gemini(history):
+    url = "https://generativelanguage.googleapis.com/v1beta/models/" + AI_MODEL + ":generateContent"
+    contents = []
+    for m in history:
+        role = "model" if m.get("role") == "ai" else "user"
+        contents.append({"role": role, "parts": [{"text": m.get("text", "")}]})
+    body = {
+        "system_instruction": {"parts": [{"text": "Sen ZYNEX AI nomli foydali sun'iy intellekt yordamchisisan. Javoblaring qisqa, aniq va samimiy bo'lsin. Foydalanuvchi boshqa tilda yozmasa, o'zbek tilida javob ber."}]},
+        "contents": contents,
+        "generationConfig": {"maxOutputTokens": 800, "temperature": 0.8},
+    }
+    data = json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY}, method="POST")
+    with urllib.request.urlopen(req, timeout=25) as r:
+        res = json.loads(r.read().decode("utf-8"))
+    return "".join(p.get("text", "") for p in res["candidates"][0]["content"]["parts"]).strip()[:3500]
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -158,27 +178,51 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urlparse(self.path)
-        if parsed.path != "/api/sync":
-            return self._send(404, json.dumps({"error": "not_found"}))
-        secret = self.headers.get("X-Sync-Secret", "")
-        if not SYNC_SECRET or secret != SYNC_SECRET:
-            return self._send(403, json.dumps({"error": "forbidden"}))
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-            body = self.rfile.read(length)
-            payload = json.loads(body)
-        except Exception as e:
-            return self._send(400, json.dumps({"error": "bad_json", "detail": str(e)}))
-        global DATA
-        with LOCK:
-            DATA = {
-                "users": payload.get("users", {}),
-                "tariffs": payload.get("tariffs", {}),
-                "tnames": payload.get("tnames", []),
-                "updated": datetime.now(timezone.utc).isoformat(),
-            }
-        save_cache()
-        return self._send(200, json.dumps({"ok": True}))
+        if parsed.path == "/api/sync":
+            secret = self.headers.get("X-Sync-Secret", "")
+            if not SYNC_SECRET or secret != SYNC_SECRET:
+                return self._send(403, json.dumps({"error": "forbidden"}))
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                body = self.rfile.read(length)
+                payload = json.loads(body)
+            except Exception as e:
+                return self._send(400, json.dumps({"error": "bad_json", "detail": str(e)}))
+            global DATA
+            with LOCK:
+                DATA = {
+                    "users": payload.get("users", {}),
+                    "tariffs": payload.get("tariffs", {}),
+                    "tnames": payload.get("tnames", []),
+                    "updated": datetime.now(timezone.utc).isoformat(),
+                }
+            save_cache()
+            return self._send(200, json.dumps({"ok": True}))
+        if parsed.path == "/api/chat":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                body = self.rfile.read(length)
+                payload = json.loads(body)
+            except Exception:
+                return self._send(400, json.dumps({"error": "bad_json"}))
+            init_data = payload.get("initData", "")
+            ok, data = verify_initdata(init_data, BOT_TOKEN)
+            if not ok:
+                return self._send(403, json.dumps({"error": "invalid_init_data"}))
+            msg = (payload.get("message") or "").strip()
+            if not msg:
+                return self._send(400, json.dumps({"error": "empty_message"}))
+            if not GEMINI_KEY:
+                return self._send(500, json.dumps({"error": "no_key"}))
+            history = payload.get("history") or []
+            history = history[-12:]
+            history.append({"role": "user", "text": msg})
+            try:
+                reply = call_gemini(history)
+            except Exception as e:
+                return self._send(502, json.dumps({"error": "ai_error", "detail": str(e)[:200]}))
+            return self._send(200, json.dumps({"reply": reply}))
+        return self._send(404, json.dumps({"error": "not_found"}))
 
 if __name__ == "__main__":
     srv = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
