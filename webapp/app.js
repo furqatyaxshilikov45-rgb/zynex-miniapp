@@ -35,7 +35,7 @@
     h += "</div>";
 
     h += '<div class="hero">';
-    h += '<div class="orbit"><div class="ring r1"></div><div class="ring r2"></div><div class="core"><img src="IMG_20261211_155634_856.jpg" alt="ZYNEX AI"></div></div>';
+    h += '<div class="orbit"><div class="ringled"></div><div class="ringled2"></div><div class="core"><img src="IMG_20261211_155634_856.jpg" alt="ZYNEX AI"></div></div>';
     h += '<div class="heroname">ZYNEX AI</div>';
     h += '<div class="herosub">Intellekt bilan birga rivojlan!</div>';
     h += "</div>";
