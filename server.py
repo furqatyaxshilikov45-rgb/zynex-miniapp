@@ -149,6 +149,10 @@ class Handler(BaseHTTPRequestHandler):
             ctype = "application/javascript"
         elif fp.endswith(".css"):
             ctype = "text/css"
+        elif fp.endswith(".jpg") or fp.endswith(".jpeg"):
+            ctype = "image/jpeg"
+        elif fp.endswith(".png"):
+            ctype = "image/png"
         with open(fp, "rb") as f:
             return self._send(200, f.read(), ctype)
 
