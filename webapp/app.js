@@ -116,8 +116,10 @@
   }
 
   function chatBubble(m) {
-    var cls = m.role === "ai" ? "msg msg-ai" : "msg msg-user";
-    return '<div class="' + cls + '">' + esc(m.text).replace(/\n/g, "<br>") + "</div>";
+    if (m.role === "ai") {
+      return '<div class="msgrow ai"><div class="aiavatar"></div><div class="msg msg-ai">' + esc(m.text).replace(/\n/g, "<br>") + "</div></div>";
+    }
+    return '<div class="msgrow user"><div class="msg msg-user">' + esc(m.text).replace(/\n/g, "<br>") + "</div></div>";
   }
 
   function renderChatMsgs() {
@@ -128,7 +130,7 @@
       h += '<div class="chatintro">\uD83E\uDD16 Salom! Men ZYNEX AI yordamchiman. Savolingizni yozing.</div>';
     }
     for (var i = 0; i < chatHistory.length; i++) h += chatBubble(chatHistory[i]);
-    if (chatBusy) h += '<div class="msg msg-ai msg-typing">AI yozmoqda...</div>';
+    if (chatBusy) h += '<div class="msgrow ai"><div class="aiavatar"></div><div class="msg msg-ai msg-typing"><span class="typingdots"><span></span><span></span><span></span></span></div></div>';
     box.innerHTML = h;
     box.scrollTop = box.scrollHeight;
   }
@@ -171,6 +173,13 @@
     h += '<div><div class="brandname">AI Chat</div><div class="brandsub">ZYNEX AI yordamchi</div></div>';
     h += "</div>";
 
+    h += '<div class="suggestrow">';
+    h += '<div class="suggestchip" data-q="Menga qisqa she\'r yoz">\u270D\uFE0F She\'r yoz</div>';
+    h += '<div class="suggestchip" data-q="Quyidagini ingliz tiliga tarjima qil: ">\uD83C\uDF10 Tarjima qil</div>';
+    h += '<div class="suggestchip" data-q="Menga foydali maslahat ber">\uD83D\uDCA1 Maslahat ber</div>';
+    h += '<div class="suggestchip" data-q="Qiziqarli fakt ayt">\u2728 Qiziqarli fakt</div>';
+    h += "</div>";
+
     h += '<div class="chatwrap">';
     h += '<div class="chatmsgs" id="chatMsgs"></div>';
     h += "</div>";
@@ -184,6 +193,13 @@
 
     app.innerHTML = h;
     renderChatMsgs();
+
+    Array.prototype.forEach.call(document.querySelectorAll(".suggestchip"), function (el) {
+      el.addEventListener("click", function () {
+        document.getElementById("chatInput").value = el.getAttribute("data-q");
+        sendChat();
+      });
+    });
 
     document.getElementById("chatBack").addEventListener("click", function () { renderHome(lastD); });
     document.getElementById("chatSend").addEventListener("click", sendChat);
