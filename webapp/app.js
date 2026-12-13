@@ -105,7 +105,7 @@
     h += "</div>";
 
     h += '<div class="hero heroSmall">';
-    h += '<div class="orbit"><div class="ringled"></div><div class="ringled2"></div><div class="core"><img src="IMG_20261211_155634_856.jpg" alt="ZYNEX AI"></div></div>';
+    h += '<div class="orbit"><div class="heroglow"></div><div class="ringled"></div><div class="ringled2"></div><div class="core"><img src="IMG_20261211_155634_856.jpg" alt="ZYNEX AI"></div></div>';
     h += '<div class="heroname">ZYNEX AI</div>';
     h += '<div class="herosub">Intellekt bilan birga rivojlan!</div>';
     h += "</div>";
@@ -119,11 +119,10 @@
 
     h += '<div class="chatwrap chatwrapHome">';
     h += '<div class="chatmsgs" id="chatMsgs"></div>';
-    h += "</div>";
-
-    h += '<div class="chatinputrow">';
+    h += '<div class="chatinputin">';
     h += '<input type="text" id="chatInput" class="chatinput" placeholder="Xabar yozing...">';
     h += '<button class="chatsend" id="chatSend">\u2192</button>';
+    h += "</div>";
     h += "</div>";
 
     h += navbarHtml("home");
