@@ -119,10 +119,11 @@
 
     h += '<div class="chatwrap chatwrapHome">';
     h += '<div class="chatmsgs" id="chatMsgs"></div>';
+    h += "</div>";
+
     h += '<div class="chatinputin">';
     h += '<input type="text" id="chatInput" class="chatinput" placeholder="Xabar yozing...">';
     h += '<button class="chatsend" id="chatSend">\u2192</button>';
-    h += "</div>";
     h += "</div>";
 
     h += navbarHtml("home");
