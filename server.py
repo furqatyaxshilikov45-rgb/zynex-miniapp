@@ -221,8 +221,10 @@ class Handler(BaseHTTPRequestHandler):
                 reply = call_gemini(history)
             except Exception as e:
                 import traceback
-                print("CHAT_ERROR:", repr(e))
-                traceback.print_exc()
+                print("CHAT_ERROR:", repr(e), flush=True)
+                import sys
+                traceback.print_exc(file=sys.stdout)
+                sys.stdout.flush()
                 return self._send(502, json.dumps({"error": "ai_error", "detail": str(e)[:200]}))
             return self._send(200, json.dumps({"reply": reply}))
         return self._send(404, json.dumps({"error": "not_found"}))
