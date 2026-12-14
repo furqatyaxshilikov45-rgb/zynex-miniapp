@@ -39,91 +39,104 @@
       el.addEventListener("click", function () {
         var p = el.getAttribute("data-p");
         if (p === "home" || p === "ai") { renderHome(lastD); return; }
-        toast("Tez orada ishga tushadi \uD83D\uDE80");
+        if (p === "sozlama") { renderSettings(lastD); return; }
       });
     });
   }
 
   function chatBubble(m) {
     if (m.role === "ai") {
-      return '<div class="msgrow ai"><div class="aiavatar"></div><div class="msg msg-ai">' + esc(m.text).replace(/\n/g, "<br>") + "</div></div>";
+      return '<div class="msgrow ai"><div class="aiavatar"></div><div class="msg ai">' + esc(m.text) + "</div></div>";
     }
-    return '<div class="msgrow user"><div class="msg msg-user">' + esc(m.text).replace(/\n/g, "<br>") + "</div></div>";
+    return '<div class="msgrow user"><div class="msg user">' + esc(m.text) + "</div></div>";
   }
 
   function renderChatMsgs() {
     var box = document.getElementById("chatMsgs");
     if (!box) return;
     var h = "";
-    if (!chatHistory.length) {
-      h += '<div class="chatintro">\uD83E\uDD16 Salom! Men ZYNEX AI yordamchiman. Savolingizni yozing.</div>';
+    for (var i = 0; i < chatHistory.length; i++) {
+      h += chatBubble(chatHistory[i]);
     }
-    for (var i = 0; i < chatHistory.length; i++) h += chatBubble(chatHistory[i]);
-    if (chatBusy) h += '<div class="msgrow ai"><div class="aiavatar"></div><div class="msg msg-ai msg-typing"><span class="typingdots"><span></span><span></span><span></span></span></div></div>';
+    if (chatBusy) {
+      h += '<div class="msgrow ai"><div class="aiavatar"></div><div class="msg ai typingdots"><span></span><span></span><span></span></div></div>';
+    }
     box.innerHTML = h;
-    box.scrollTop = box.scrollHeight;
+    box.scrollTop = box.scrollHeight + 999;
   }
 
   function sendChat() {
     if (chatBusy) return;
-    var input = document.getElementById("chatInput");
-    var text = (input.value || "").trim();
+    var inp = document.getElementById("chatInput");
+    var text = (inp.value || "").trim();
     if (!text) return;
-    input.value = "";
+    inp.value = "";
     chatHistory.push({ role: "user", text: text });
     chatBusy = true;
     renderChatMsgs();
     fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ initData: initData, message: text, history: chatHistory.slice(0, -1) })
+      body: JSON.stringify({
+        initData: initData,
+        message: text,
+        history: chatHistory.map(function (m) { return { role: m.role, text: m.text }; })
+      })
     })
       .then(function (r) { return r.json(); })
-      .then(function (d) {
+      .then(function (j) {
         chatBusy = false;
-        if (d.error) {
-          chatHistory.push({ role: "ai", text: "Xatolik yuz berdi. Birozdan keyin qayta urinib ko'ring." });
+        if (j && j.reply) {
+          chatHistory.push({ role: "ai", text: j.reply });
         } else {
-          chatHistory.push({ role: "ai", text: d.reply || "..." });
+          chatHistory.push({ role: "ai", text: "Kechirasiz, xatolik yuz berdi. Birozdan keyin qayta urinib ko'ring." });
         }
         renderChatMsgs();
       })
       .catch(function () {
         chatBusy = false;
-        chatHistory.push({ role: "ai", text: "Internet aloqasi bilan muammo. Qayta urinib ko'ring." });
+        chatHistory.push({ role: "ai", text: "Internet aloqasida xatolik. Qayta urinib ko'ring." });
         renderChatMsgs();
       });
+  }
+
+  function featureCard(icon, title, sub, q) {
+    var h = "";
+    h += '<div class="featcard" data-q="' + esc(q) + '">';
+    h += '<div class="featicon">' + icon + "</div>";
+    h += '<div class="feattext"><div class="feattitle">' + esc(title) + '</div><div class="featsub">' + esc(sub) + "</div></div>";
+    h += '<div class="featarrow">›</div>';
+    h += "</div>";
+    return h;
   }
 
   function renderHome(d) {
     lastD = d;
     var h = "";
-
-    h += '<div class="topbar">';
-    h += '<div class="logoZ">Z</div>';
-    h += '<div><div class="brandname">ZYNEX AI</div><div class="brandsub">mini app</div></div>';
+    h += '<div class="topbar2">';
+    h += '<div class="tb2left"><div class="logoZ">Z</div><div><div class="brandname">ZYNEX AI</div><div class="brandsub">Sun\'iy intellekt yordamchisi</div></div></div>';
+    h += '<div class="tb2right"><div class="gearbtn" id="gearBtn">⚙️</div></div>';
     h += "</div>";
 
-    h += '<div class="hero heroSmall">';
-    h += '<div class="orbit"><div class="heroglow"></div><div class="ringled"></div><div class="ringled2"></div><div class="core"><img src="IMG_20261211_155634_856.jpg" alt="ZYNEX AI"></div></div>';
-    h += '<div class="heroname">ZYNEX AI</div>';
-    h += '<div class="herosub">Intellekt bilan birga rivojlan!</div>';
+    h += '<div class="hero heroSmall"><div class="orbit">';
+    h += '<div class="heroglow"></div><div class="ringled"></div><div class="ringled2"></div>';
+    h += '<div class="core"><img src="IMG_20261211_155634_856.jpg" alt="ZYNEX AI"></div>';
+    h += "</div></div>";
+
+    h += '<div class="welcomebubble">👋 Salom! Men ZYNEX AI yordamchingizman.<br>Bugun sizga qanday yordam beray?</div>';
+
+    h += '<div class="featgrid">';
+    h += featureCard("✍️", "She'r yozish", "Ijodiy matnlar", "Menga qisqa she'r yoz");
+    h += featureCard("🌐", "Tarjima", "Har qanday til", "Quyidagini ingliz tiliga tarjima qil: ");
+    h += featureCard("💡", "Maslahat", "Hayot uchun", "Menga foydali maslahat ber");
+    h += featureCard("💻", "Kod yozish", "Dasturlash yordami", "Menga kod yozishda yordam ber: ");
     h += "</div>";
 
-    h += '<div class="suggestrow">';
-    h += '<div class="suggestchip" data-q="Menga qisqa she\'r yoz">\u270D\uFE0F She\'r yoz</div>';
-    h += '<div class="suggestchip" data-q="Quyidagini ingliz tiliga tarjima qil: ">\uD83C\uDF10 Tarjima qil</div>';
-    h += '<div class="suggestchip" data-q="Menga foydali maslahat ber">\uD83D\uDCA1 Maslahat ber</div>';
-    h += '<div class="suggestchip" data-q="Qiziqarli fakt ayt">\u2728 Qiziqarli fakt</div>';
-    h += "</div>";
-
-    h += '<div class="chatwrap chatwrapHome">';
-    h += '<div class="chatmsgs" id="chatMsgs"></div>';
-    h += "</div>";
+    h += '<div class="chatwrap chatwrapHome"><div class="chatmsgs" id="chatMsgs"></div></div>';
 
     h += '<div class="chatinputin">';
     h += '<input type="text" id="chatInput" class="chatinput" placeholder="Xabar yozing...">';
-    h += '<button class="chatsend" id="chatSend">\u2192</button>';
+    h += '<button class="chatsend" id="chatSend">→</button>';
     h += "</div>";
 
     h += navbarHtml("home");
@@ -135,7 +148,8 @@
     document.getElementById("chatInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); sendChat(); }
     });
-    Array.prototype.forEach.call(document.querySelectorAll(".suggestchip"), function (el) {
+    document.getElementById("gearBtn").addEventListener("click", function () { renderSettings(lastD); });
+    Array.prototype.forEach.call(document.querySelectorAll(".featcard"), function (el) {
       el.addEventListener("click", function () {
         document.getElementById("chatInput").value = el.getAttribute("data-q");
         sendChat();
@@ -145,29 +159,60 @@
     bindNav();
   }
 
+  function settingsRow(icon, label, right) {
+    var h = "";
+    h += '<div class="setrow"><div class="seticon">' + icon + "</div>";
+    h += '<div class="setlabel">' + esc(label) + "</div>";
+    h += '<div class="setright">' + right + "</div></div>";
+    return h;
+  }
+
+  function renderSettings(d) {
+    var h = "";
+    h += '<div class="topbar2">';
+    h += '<div class="tb2left"><div class="backbtn" id="setBack">←</div><div><div class="brandname">Sozlamalar</div></div></div>';
+    h += "</div>";
+
+    h += '<div class="card profilecard">';
+    h += '<div class="avatar">Z</div>';
+    h += '<div><div class="pname">ZYNEX AI</div><div class="herosub">Sun\'iy intellekt yordamchisi</div></div>';
+    h += "</div>";
+
+    h += '<div class="card">';
+    h += settingsRow("👤", "Foydalanuvchi", esc((d && d.name) || "-"));
+    h += settingsRow("💎", "Tarif", esc((d && d.tarif_name) || "-"));
+    h += "</div>";
+
+    h += '<div class="card">';
+    h += settingsRow("🌐", "Til", "O'zbekcha");
+    h += settingsRow("🎨", "Mavzu", "Neon (binafsha)");
+    h += "</div>";
+
+    h += '<button class="exitbtn" id="exitBtn">↪ Chiqish</button>';
+
+    h += navbarHtml("sozlama");
+
+    app.innerHTML = h;
+
+    document.getElementById("setBack").addEventListener("click", function () { renderHome(lastD); });
+    document.getElementById("exitBtn").addEventListener("click", function () { if (tg) tg.close(); });
+
+    bindNav();
+  }
+
   function renderError(msg) {
-    app.innerHTML = '<div class="center">' + esc(msg) + "</div>";
+    app.innerHTML = '<div class="errbox">⚠️ ' + esc(msg) + "</div>";
   }
 
   if (!initData) {
-    renderError("Bu sahifa faqat Telegram bot ichidan ochilishi kerak.");
-    return;
+    renderError("Bu ilova faqat Telegram ichida ishlaydi.");
+  } else {
+    fetch("/api/me?initData=" + encodeURIComponent(initData))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.error) { renderError("Ma'lumot topilmadi: " + d.error); return; }
+        renderHome(d);
+      })
+      .catch(function () { renderError("Server bilan bog'lanishda xatolik."); });
   }
-
-  fetch("/api/me?" + new URLSearchParams({ initData: initData }).toString())
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      if (d.error === "not_registered") {
-        renderError("Avval botda /start bosib ro'yxatdan o'ting.");
-        return;
-      }
-      if (d.error) {
-        renderError("Xatolik: " + d.error);
-        return;
-      }
-      renderHome(d);
-    })
-    .catch(function () {
-      renderError("Ma'lumotlarni yuklab bo'lmadi. Qayta urinib ko'ring.");
-    });
 })();
